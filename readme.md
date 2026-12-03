@@ -202,6 +202,36 @@ If using SSL, change the generated link from http to https.
 
 ---
 
+## Deployment Instructions (macOS & Windows)
+
+FALT includes automated setup scripts for **macOS** and **Windows** to handle local host redirection, SSL certificate generation and trusting, and background daemon registration.
+
+### macOS Installation
+
+* **Prerequisites:** Command Line Tools (`git`, `python3`, `openssl`).
+* **Automated Setup:** Clone the repository and execute the installer script with `sudo` from the `scripts` directory:
+  * *Recommended (Auto-renewing certificates):* `sudo ./Install-FALT-macOS.sh --auto-renew`
+  * *Manual renewal:* `sudo ./Install-FALT-macOS.sh`
+* **Management Scripts:**
+  * `sudo /opt/falt/scripts/Refresh-FALT-macOS.sh` — Regenerates certificates, updates System Keychain, and restarts the daemon.
+  * `sudo /opt/falt/scripts/Uninstall-FALT-macOS.sh` — Unloads jobs, removes keychain trust, cleans `/etc/hosts`, and deletes `/opt/falt`.
+* **Browser Note:** Safari, Chrome, and Brave automatically trust system certificates. For **Firefox**, enable `security.enterprise_roots.enabled = true` in `about:config` or manually import `/opt/falt/certs/falt.crt`.
+
+---
+
+### Windows Installation
+
+* **Prerequisites:** Python 3 (added to `PATH`) and Git for Windows.
+* **Automated Setup:** Open **PowerShell as Administrator**, clone the repository, and run the installer from `scripts`:
+  * *Recommended (Auto-renewing certificates):* `powershell -ExecutionPolicy Bypass -File .\Install-FALT.ps1 -AutoRenew`
+  * *Manual renewal:* `powershell -ExecutionPolicy Bypass -File .\Install-FALT.ps1`
+* **Management Scripts (Run as Administrator):**
+  * `powershell -ExecutionPolicy Bypass -File C:\ProgramData\FALT\scripts\Refresh-FALT.ps1` — Rotates certificates and restarts the scheduled task.
+  * `powershell -ExecutionPolicy Bypass -File C:\ProgramData\FALT\scripts\Uninstall-FALT.ps1` — Removes scheduled tasks, revokes trust, cleans `hosts`, and deletes data.
+* **Browser Note:** Edge, Chrome, and Brave use the Windows Trusted Root store automatically. For **Firefox**, enable `security.enterprise_roots.enabled = true` or import `C:\ProgramData\FALT\certs\falt.crt`. Ensure ports `80` and `443` are free.
+
+---
+
 > ### - Legal Disclaimer
 > 
 > This software, FALT, is provided as a tool for educational, experimental, and developmental purposes only. It is intended to be used by students, developers, coders, and hobbyists for legitimate activities such as hosting class projects, sandbox testing, showcasing website demonstrations, and more.
