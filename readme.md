@@ -198,6 +198,7 @@ Download falt_encode.py from the repository and run the following command
 `python3 falt_encode.py`
 
 follow the instructions prompted by the script.
+If using SSL, change the generated link from http to https.
 
 ---
 
