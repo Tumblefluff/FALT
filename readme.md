@@ -83,7 +83,7 @@ To enable automatic SSL certificate trust injection for **Firefox, Chrome, Brave
 Clone the repository and run one of the automated setup scripts. All files will be deployed to `/opt/falt`:
 
 ```bash
-git clone https://github.com/Tumblefluff/FALT.git
+git clone https://github.com/bananas57991/FALT.git
 cd FALT/scripts
 chmod +x *.sh
 ```
@@ -124,7 +124,7 @@ If you prefer not to use the helper scripts or are running a non-`systemd` Linux
 
 1. **Clone the repository:**
    ```bash
-   sudo git clone https://github.com/Tumblefluff/FALT.git /opt/falt
+   sudo git clone https://github.com/bananas57991/FALT.git /opt/falt
    cd /opt/falt
    ```
 
