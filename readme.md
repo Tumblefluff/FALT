@@ -234,7 +234,7 @@ If using SSL, change the generated link from http to https.
 
 ## - Notice to Hosts
 
-To use unicode in your host name, simply apply standard percent-encoding and strip the percentage signs.  That is the hostname the FALT daemon will send to the nginx/apache server.
+To use unicode in your host name, simply apply standard percent-encoding and strip the percentage signs.  That is the hostname the FALT daemon will send to the nginx/apache server.  You can use host_helper.py to take any desired domain/hostname (including emojis, Unicode characters, or standard ASCII), generates the exact Host: / server_name string that falt_d.py sends to the backend web server, and outputs ready-to-paste Nginx and Apache virtual host snippets.
 
 ---
 
