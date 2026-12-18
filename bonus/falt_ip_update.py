@@ -6,7 +6,7 @@ address, encodes FALT links matching falt_encode.py / falt_d.py, and writes
 the resulting links to an output JSON file.
 
 Usage:
-    python3 falt_IP_update.py genlist.json linklist.json
+    python3 falt_ip_update.py genlist.json linklist.json
 """
 
 import argparse
@@ -15,10 +15,12 @@ import hashlib
 import ipaddress
 import json
 import os
+import socket
 import sys
 import tempfile
 import urllib.error
 import urllib.request
+from contextlib import contextmanager
 from urllib.parse import quote
 
 UNRESERVED_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
@@ -36,12 +38,29 @@ IPV6_ENDPOINTS = [
 ]
 
 
+@contextmanager
+def force_address_family(family: int):
+    """Temporarily restrict socket.getaddrinfo to IPv4 (AF_INET) or IPv6 (AF_INET6)."""
+    orig_getaddrinfo = socket.getaddrinfo
+
+    def filtered_getaddrinfo(host, port, fam=0, type=0, proto=0, flags=0):
+        return orig_getaddrinfo(host, port, family, type, proto, flags)
+
+    socket.getaddrinfo = filtered_getaddrinfo
+    try:
+        yield
+    finally:
+        socket.getaddrinfo = orig_getaddrinfo
+
+
 def domain_hash(encoded_domain: str) -> bytes:
     """Return the first 18 bytes of the SHA-1 digest of the percent-encoded domain."""
     return hashlib.sha1(encoded_domain.encode("utf-8")).digest()[:18]
 
 
-def encode_destination(domain_name: str, ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address, port: int) -> tuple[str, str]:
+def encode_destination(
+    domain_name: str, ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address, port: int
+) -> tuple[str, str]:
     """
     Return (url_safe_base64_prefix, percent_encoded_domain) matching falt_encode.py.
     """
@@ -60,32 +79,43 @@ def encode_destination(domain_name: str, ip_obj: ipaddress.IPv4Address | ipaddre
     return prefix, encoded_domain
 
 
-def fetch_public_ip(ip_version: int, timeout: int = 8) -> ipaddress.IPv4Address | ipaddress.IPv6Address:
+def fetch_public_ip(
+    ip_version: int, timeout: int = 8
+) -> ipaddress.IPv4Address | ipaddress.IPv6Address:
     """Query public IP lookup endpoints for IPv4 (4) or IPv6 (6)."""
     if ip_version == 4:
         endpoints = IPV4_ENDPOINTS
         expected_type = ipaddress.IPv4Address
+        family = socket.AF_INET
     elif ip_version == 6:
         endpoints = IPV6_ENDPOINTS
         expected_type = ipaddress.IPv6Address
+        family = socket.AF_INET6
     else:
         raise ValueError(f"Unsupported IP version '{ip_version}'. Must be 4 or 6.")
 
     last_error = None
-    for url in endpoints:
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": "FALT-IP-Updater/1.0"})
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                raw_ip = resp.read().decode("utf-8").strip()
-                parsed = ipaddress.ip_address(raw_ip)
-                if not isinstance(parsed, expected_type):
-                    raise ValueError(f"Endpoint {url} returned IPv{parsed.version} instead of IPv{ip_version}")
-                return parsed
-        except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
-            last_error = exc
-            continue
+    with force_address_family(family):
+        for url in endpoints:
+            try:
+                req = urllib.request.Request(
+                    url, headers={"User-Agent": "FALT-IP-Updater/1.0"}
+                )
+                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                    raw_ip = resp.read().decode("utf-8").strip()
+                    parsed = ipaddress.ip_address(raw_ip)
+                    if not isinstance(parsed, expected_type):
+                        raise ValueError(
+                            f"Endpoint {url} returned IPv{parsed.version} instead of IPv{ip_version}"
+                        )
+                    return parsed
+            except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
+                last_error = exc
+                continue
 
-    raise RuntimeError(f"Failed to determine public IPv{ip_version} address: {last_error}")
+    raise RuntimeError(
+        f"Failed to determine public IPv{ip_version} address: {last_error}"
+    )
 
 
 def validate_domain(domain: str, entry_key: str) -> str:
@@ -104,7 +134,9 @@ def validate_port(raw_port, entry_key: str) -> int:
         raise ValueError(f"[{entry_key}] Invalid 'Port': {raw_port}") from exc
 
     if not 1 <= port <= 65535:
-        raise ValueError(f"[{entry_key}] 'Port' must be between 1 and 65535 (got {port}).")
+        raise ValueError(
+            f"[{entry_key}] 'Port' must be between 1 and 65535 (got {port})."
+        )
     return port
 
 
@@ -119,7 +151,9 @@ def parse_ssl(raw_ssl, entry_key: str) -> bool:
             return True
         if val in ("0", "false", "n", "no"):
             return False
-    raise ValueError(f"[{entry_key}] Invalid 'SSL' value: {raw_ssl!r} (expected 1/0 or true/false).")
+    raise ValueError(
+        f"[{entry_key}] Invalid 'SSL' value: {raw_ssl!r} (expected 1/0 or true/false)."
+    )
 
 
 def write_json_atomic(output_path: str, payload: dict) -> None:
@@ -143,8 +177,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Generate updated FALT links from a JSON config using the host's current public IP."
     )
-    parser.add_argument("input_json", help="Path to input configuration JSON (e.g., genlist.json)")
-    parser.add_argument("output_json", help="Path to output links JSON (e.g., linklist.json)")
+    parser.add_argument(
+        "input_json", help="Path to input configuration JSON (e.g., genlist.json)"
+    )
+    parser.add_argument(
+        "output_json", help="Path to output links JSON (e.g., linklist.json)"
+    )
     args = parser.parse_args()
 
     try:
@@ -158,7 +196,10 @@ def main() -> None:
         sys.exit(1)
 
     if not isinstance(sites, dict):
-        print("Error: Root of input JSON must be an object mapping keys to site configs.", file=sys.stderr)
+        print(
+            "Error: Root of input JSON must be an object mapping keys to site configs.",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
     ip_cache: dict[int, ipaddress.IPv4Address | ipaddress.IPv6Address] = {}
@@ -176,7 +217,9 @@ def main() -> None:
             try:
                 ipv = int(cfg.get("IPv", 4))
             except (ValueError, TypeError) as exc:
-                raise ValueError(f"[{key}] Invalid 'IPv' value: {cfg.get('IPv')!r}") from exc
+                raise ValueError(
+                    f"[{key}] Invalid 'IPv' value: {cfg.get('IPv')!r}"
+                ) from exc
 
             if ipv not in ip_cache:
                 ip_cache[ipv] = fetch_public_ip(ipv)
