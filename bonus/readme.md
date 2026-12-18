@@ -1,6 +1,6 @@
-# FALT Dynamic IP Link Updater (`falt_IP_update.py`)
+# FALT Dynamic IP Link Updater (`falt_ip_update.py`)
 
-`falt_IP_update.py` is a non-interactive CLI utility designed for FALT hosts running on dynamic IP addresses. It reads a JSON configuration file describing your hosted sites, automatically detects the host machine's current public IPv4 or IPv6 address, encodes updated FALT links, and writes them to a clean JSON output file ready to be served or fetched by external web pages.
+`falt_ip_update.py` is a non-interactive CLI utility designed for FALT hosts running on dynamic IP addresses. It reads a JSON configuration file describing your hosted sites, automatically detects the host machine's current public IPv4 or IPv6 address, encodes updated FALT links, and writes them to a clean JSON output file ready to be served or fetched by external web pages.
 
 ## Features
 
@@ -17,7 +17,7 @@
 Run the script from the command line with two arguments: the input configuration JSON path and the output links JSON path.
 
 ```bash
-python3 falt_IP_update.py genlist.json linklist.json
+python3 falt_ip_update.py genlist.json linklist.json
 ```
 
 ---
@@ -56,7 +56,7 @@ Create an input JSON file mapping a unique lookup key for each site to its conne
 
 ## Output Format (`linklist.json`)
 
-When executed, `falt_IP_update.py` creates or overwrites the specified output file with a key-to-URL mapping:
+When executed, `falt_ip_update.py` creates or overwrites the specified output file with a key-to-URL mapping:
 
 ```json
 {
@@ -79,5 +79,5 @@ To keep `linklist.json` updated automatically, schedule the script using `cron`.
    ```
 2. Add the following line (adjusting paths to match your setup):
    ```cron
-   */15 * * * * /usr/bin/python3 /path/to/FALT/falt_IP_update.py /path/to/genlist.json /var/www/html/linklist.json >/dev/null 2>&1
+   */15 * * * * /usr/bin/python3 /path/to/FALT/falt_ip_update.py /path/to/genlist.json /var/www/html/linklist.json >/dev/null 2>&1
    ```
