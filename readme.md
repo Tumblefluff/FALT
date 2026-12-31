@@ -238,6 +238,58 @@ To use unicode in your host name, simply apply standard percent-encoding and str
 
 ---
 
+## Notes on Compatibility with Paid Hosting
+
+We reached out to a variety of hosting providers to inquire about compatibility with FALT, compliance with their Terms of Service (TOS), and what information we should share with prospective FALT hosts.
+We did not reach out to every provider, and not all providers responded at time of publication.
+
+**Important:** Every response is an assessment, not a compatibility test. To our knowledge, none of these providers has actually deployed FALT or independently verified that it works.
+
+Listed Alphabetically - We got the following responses:
+
+🤖 = Response from AI | 🧑‍💼 = Response from Human | ✅ = Tested and Verified
+
+* 🧑‍💼 **AWS** - "Questions about AWS technical capabilities are typically handled by the engineering teams in Premium Support."
+* 🧑‍💼 **BlueHost** - "Our VPS or Dedicated Hosting plans would be the best options for FALT, as they provide greater flexibility and control over server configurations."
+* 🧑‍💼 **DigitalOcean** - "For hosting a FALT site on DigitalOcean, we recommend using a Droplet, where you have root access and can set up Nginx or Apache virtual hosts yourself. App Platform custom domains are designed for domains that you own and configure through DNS, so please don't assume that FALT-only names will work there. DigitalOcean's Acceptable Use Policy does not specifically list FALT or Host-header-based virtual hosting as prohibited. However, your content, network activity, and overall use of the Services must still comply with DigitalOcean's Terms of Service and Acceptable Use Policy."
+* 🧑‍💼 **DreamHost** - "Based on the requirements you've described, we would recommend that prospective FALT users consider our Self-Managed VPS plans if their implementation requires arbitrary hostname support, custom Apache/Nginx virtual-host configurations, root access, or direct IP-and-port connectivity. Shared Hosting and Managed Hosting may still accommodate conventional website deployments, but their configuration restrictions make them less suitable for implementations requiring the level of server-side flexibility described."
+* 🤖 **Google Cloud** - "Unmanaged Linux VMs on Google Compute Engine provide root access, static/ephemeral external IPs, and custom firewall rules, making them fully compatible with FALT's arbitrary Host headers, custom Nginx/Apache configs, and self-managed TLS certificates. Managed platforms (such as Cloud Run, App Engine, and Firebase Hosting) enforce standard DNS and domain-verification rules and are incompatible. Permitted as long as usage complies with Google Cloud's Terms of Service and Acceptable Use Policy."
+* 🧑‍💼 **HostGator** - Recommended its Snappy 2000 NVMe Managed VPS plan (2 vCPUs, 4 GB DDR5 RAM, 100 GB NVMe storage). HostGator indicated that there are no hostname restrictions on that plan preventing FALT usage and no inherent violation of its TOS.
+* 🧑‍💼 **Hosting.com** - "Shared Hosting: Incompatible or highly limited. - VPS / Dedicated Servers (Root Access): Fully compatible. Customers with unmanaged Linux VPS or dedicated servers have complete root access to configure web servers (such as Nginx, Apache, or Caddy) to accept arbitrary Host headers, custom addressing schemes, and self-managed SSL certificates."
+* 🧑‍💼 **IONOS** - "I would suggest either a VPS or a dedicated server for flexibility and freedom to configure the server to suit your needs as our shared hosting plan may be cheaper but has limited scope"
+* 🤖 **Microsoft Azure** - "Azure Virtual Machines (VPS) with root access are technically compatible with FALT, allowing arbitrary hostnames, custom Apache/Nginx virtual hosts, and direct IP-and-port connections. Managed services such as Azure App Service and Front Door are limited by conventional DNS and domain verification requirements. FALT usage is not inherently prohibited, provided hosting complies with Azure's terms of service."
+* 🧑‍💼 **NameCheap Hosting** - "Based on the description, it should be possible on VPS or Dedicated server hosting plans."
+
+This is not an exhaustive list of providers, but it illustrates that FALT should be compatible with most hosting companies, though not with every service tier.
+Generally speaking, most providers offering unmanaged Linux VPS or virtual machine instances with root access, configurable firewall rules, and the ability to configure custom web-server virtual hosts should be suitable for FALT.
+Most providers who responded did not identify FALT itself as an inherent violation of their Terms of Service, provided the hosted content and usage comply with their respective policies.
+If you are considering paid hosting, please contact your chosen provider(s) directly to confirm compatibility and TOS compliance before signing up.
+
+**Notice:** The responses above represent preliminary assessments provided by the respective companies, not formal endorsements or guarantees of FALT compatibility.
+
+### Community Compatibility Testing
+
+Have you successfully hosted a website using FALT?
+
+We welcome community contributions to help establish independently verified compatibility with commercial hosting providers.
+
+If you've successfully deployed FALT using a hosting provider not listed here, or independently verified compatibility with a provider already listed, we'd love to hear about it.
+
+When submitting a report, please include:
+
+* Hosting provider and specific service/plan.
+* Operating system and web server (if applicable).
+* Whether HTTP, HTTPS, or both were successfully tested.
+* Any special configuration or workarounds required.
+* Confirmation that the website was successfully accessed through FALT.
+* Do you want to be publicly credited with verification on the list?
+
+Testing reports may be submitted through the project's [GitHub Issues](https://github.com/bananas57991/FALT/issues/new?template=hosting-compatibility.yml).
+
+Verified compatibility will be distinguished from preliminary assessments and provider recommendations. Provider-specific verification should identify the exact service tier tested rather than implying that every product offered by that provider is compatible.
+
+---
+
 > ### - Legal Disclaimer
 > 
 > This software, FALT, is provided as a tool for educational, experimental, and developmental purposes only. It is intended to be used by students, developers, coders, and hobbyists for legitimate activities such as hosting class projects, sandbox testing, showcasing website demonstrations, and more.

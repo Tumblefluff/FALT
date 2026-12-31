@@ -1,0 +1,122 @@
+name: Hosting Compatibility Report
+description: Submit a verified hosting provider compatibility test for FALT
+title: "[Hosting Compatibility]: "
+labels: ["documentation"]
+assignees:
+  - Tumblefluff
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### Hosting Provider Details
+        Please separate the provider, exact plan, OS, and web server so we can accurately record which specific tier was tested.
+
+  - type: input
+    id: provider
+    attributes:
+      label: Hosting Provider
+      description: The name of the hosting company.
+      placeholder: "e.g., DigitalOcean"
+    validations:
+      required: true
+
+  - type: input
+    id: service-plan
+    attributes:
+      label: Specific Service / Plan
+      description: The exact tier, plan, or instance type tested.
+      placeholder: "e.g., Basic Droplet (1 vCPU, 1 GB RAM)"
+    validations:
+      required: true
+
+  - type: input
+    id: operating-system
+    attributes:
+      label: Operating System
+      description: The OS distribution and version running on the server.
+      placeholder: "e.g., Debian 12"
+    validations:
+      required: true
+
+  - type: input
+    id: web-server
+    attributes:
+      label: Web Server
+      description: The web server software and version used (or "N/A" if testing raw TCP/custom listener).
+      placeholder: "e.g., Nginx 1.24"
+    validations:
+      required: true
+
+  - type: markdown
+    attributes:
+      value: |
+        ### Test Results
+
+  - type: dropdown
+    id: protocols
+    attributes:
+      label: Protocols Tested
+      description: Which protocol(s) were successfully tested?
+      options:
+        - HTTP
+        - HTTPS
+        - Both
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Confirmed Accessible via FALT
+      options:
+        - label: Yes (confirmed via local FALT daemon)
+          required: true
+
+  - type: markdown
+    attributes:
+      value: |
+        ### Configuration & Notes
+
+  - type: textarea
+    id: config-notes
+    attributes:
+      label: Special Configuration or Workarounds Required
+      description: Note any firewall port rules, custom Nginx/Apache `server_name` setup, or write "None".
+      placeholder: "e.g., Opened ports 80/443 in provider firewall; used host_helper.py for Nginx server_name."
+    validations:
+      required: false
+
+  - type: markdown
+    attributes:
+      value: |
+        ### Attribution
+
+  - type: dropdown
+    id: public-credit
+    attributes:
+      label: Public Credit
+      description: Would you like to be publicly credited on the compatibility list?
+      options:
+        - No (remain anonymous)
+        - Yes
+    validations:
+      required: true
+
+  - type: input
+    id: credit-name
+    attributes:
+      label: Name / Handle
+      description: Required if you selected "Yes" above. Enter the name or handle you want displayed.
+      placeholder: "e.g., @Username"
+    validations:
+      required: false
+
+  - type: input
+    id: credit-link
+    attributes:
+      label: Link (Optional)
+      description: Optional URL to link with your name/handle (e.g., GitHub profile, personal site, or FALT link).
+      placeholder: "e.g., https://github.com/Username"
+    validations:
+      required: false
